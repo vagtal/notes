@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notas Editables - Dark Theme</title>
+    <style>
+        /* CSS Reset & Base */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body, html {
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #0d0f14;
+        }
+
+        /* Grid Layout */
+        .notes-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+            gap: 16px;
+            height: 100vh;
+            padding: 16px;
+        }
+
+        /* Note Box Styling */
+        .note-box {
+            display: flex;
+            flex-direction: column;
+            background-color: #1a1d27;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 16px;
+            transition: border-color 0.2s;
+        }
+
+        .note-box:focus-within {
+            border-color: #4d9fff;
+        }
+
+        .note-header {
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+        }
+
+        /* Input del Título */
+        .title-input {
+            background: transparent;
+            border: none;
+            color: #4d9fff;
+            font-size: 0.75rem;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            width: 100%;
+            outline: none;
+            padding: 4px;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .title-input:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .title-input:focus {
+            background: rgba(77, 159, 255, 0.1);
+            color: #fff;
+        }
+
+        /* Área de Texto */
+        textarea {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #e2e4e9;
+            font-size: 1rem;
+            line-height: 1.5;
+            resize: none;
+            font-family: inherit;
+        }
+
+        textarea::placeholder {
+            color: rgba(255, 255, 255, 0.15);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .notes-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: repeat(4, 1fr);
+                overflow-y: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="notes-container">
+        <div class="note-box">
+            <div class="note-header">
+                <input type="text" class="title-input" id="title1" value="NOTA 1">
+            </div>
+            <textarea id="content1" placeholder="Escribe algo..."></textarea>
+        </div>
+
+        <div class="note-box">
+            <div class="note-header">
+                <input type="text" class="title-input" id="title2" value="NOTA 2">
+            </div>
+            <textarea id="content2" placeholder="Escribe algo..."></textarea>
+        </div>
+
+        <div class="note-box">
+            <div class="note-header">
+                <input type="text" class="title-input" id="title3" value="NOTA 3">
+            </div>
+            <textarea id="content3" placeholder="Escribe algo..."></textarea>
+        </div>
+
+        <div class="note-box">
+            <div class="note-header">
+                <input type="text" class="title-input" id="title4" value="NOTA 4">
+            </div>
+            <textarea id="content4" placeholder="Escribe algo..."></textarea>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'vanilla_notes_v2';
+        const inputs = document.querySelectorAll('.title-input, textarea');
+
+        // Función para cargar datos
+        function loadNotes() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                const data = JSON.parse(saved);
+                inputs.forEach(el => {
+                    if (data[el.id] !== undefined) {
+                        el.value = data[el.id];
+                    }
+                });
+            }
+        }
+
+        // Función para guardar datos
+        function saveNotes() {
+            const data = {};
+            inputs.forEach(el => {
+                data[el.id] = el.value;
+            });
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+
+        // Debounce para no saturar el guardado
+        let timeout;
+        inputs.forEach(el => {
+            el.addEventListener('input', () => {
+                clearTimeout(timeout);
+                timeout = setTimeout(saveNotes, 500);
+            });
+        });
+
+        // Inicializar
+        loadNotes();
+    </script>
+</body>
+</html>
